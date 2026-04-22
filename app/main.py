@@ -68,11 +68,21 @@ def extract(data: ExtractRequest):
     description_tag = soup.find("meta", attrs={"name": "description"})
     description = description_tag["content"].strip() if description_tag and description_tag.get("content") else None
 
+    emails = extract_emails(r.text)
+    phones = extract_phones(text)
+    socials = extract_socials(soup)
+
     return {
+        "status": "success",
         "url": url,
         "title": title,
         "description": description,
-        "emails": extract_emails(r.text),
-        "phones": extract_phones(text),
-        "socials": extract_socials(soup)
+        "emails": emails,
+        "phones": phones,
+        "socials": socials,
+        "count": {
+            "emails": len(emails),
+            "phones": len(phones)
+        }
     }
+}
