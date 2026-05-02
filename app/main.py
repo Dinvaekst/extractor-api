@@ -85,4 +85,3 @@ def extract(data: ExtractRequest):
             "phones": len(phones)
         }
     }
-}
