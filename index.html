@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Extractor</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 70%;
+      padding: 10px;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .good { color: green; }
+    .medium { color: orange; }
+    .low { color: red; }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>Lead Finder</h2>
+
+    <input id="urlInput" placeholder="fx webbureau.dk" />
+    <button onclick="extractLead()">Find</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    async function extractLead() {
+      const url = document.getElementById("urlInput").value;
+      const resultBox = document.getElementById("result");
+
+      resultBox.innerHTML = "Loading...";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/extract", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+
+        const lead = data.lead;
+        const company = data.company;
+
+        let qualityClass = "low";
+        if (lead.quality === "high") qualityClass = "good";
+        if (lead.quality === "medium") qualityClass = "medium";
+
+        resultBox.innerHTML = `
+          <p><b>Website:</b> ${company.url}</p>
+          <p><b>Email:</b> ${lead.primary_email || "Ingen fundet"}</p>
+          <p><b>Telefon:</b> ${lead.phone || "Ingen fundet"}</p>
+          <p><b>Score:</b> ${lead.score}/100</p>
+          <p class="${qualityClass}"><b>Quality:</b> ${lead.quality}</p>
+        `;
+      } catch (err) {
+        resultBox.innerHTML = "Fejl...";
+      }
+    }
+  </script>
+
+</body>
+</html>
